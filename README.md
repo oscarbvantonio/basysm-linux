@@ -1,21 +1,51 @@
-# BaSysM (Basic System Maintenance): Script de Mantenimiento y Diagnóstico del Sistema
+# BaSysM (Basic System Maintenance)
 
-## Descripción
-Script en bash diseñado para automatizar tareas rutinarias de mantenimiento en sistemas Linux (Debian, Ubuntu y derivados) y realizar un diagnóstico rápido de la salud del sistema.
+A Bash script that automates routine maintenance tasks on Linux systems
+(Debian, Ubuntu and derivatives) and performs a quick system health check,
+with color-coded status output.
 
-## Características
-- **Mantenimiento Automatizado**: Actualiza la lista de paquetes, instala actualizaciones, limpia la caché de `apt` y elimina dependencias huérfanas (incluyendo Flatpaks en caso de que se tenga instalado).
-- **Diagnóstico de Disco**: Verifica el porcentaje de uso de la partición raíz y alerta visualmente si el espacio es crítico.
-- **Monitoreo Térmico**: Lee los sensores de temperatura de la CPU y alerta sobre sobrecalentamient.
-- **Análisis de Logs**: Revisa y cuenta los errores de prioridad `err` o superior en el último arranque del sistema.
-- **Estado de Servicios**: Detecta si algún servicio del sistema falló al iniciar.
+## Features
 
-## Cómo usarlo
-1. Clonar el repositorio o descargar el script `basysm.sh`
-2. Otorga permisos de ejecución con `chmod +x basysm.sh`
-3. Ejecutar con `./basysm.sh`
+### Automated Maintenance
+- Updates package lists and upgrades installed packages (`apt`)
+- Cleans the `apt` cache and removes orphaned dependencies
+- Updates Flatpak packages and removes unused ones (if Flatpak is installed)
 
-## Recomendaciones antes de usar xd
-1. Tener instalado `lm-sensors`
-2. (Opcional) Flatpak
-3. (Opcional) Ejecutar después del inicio de sesión
+### System Diagnostics
+- **Disk usage:** checks the root partition; warns above 80% (critical above 90%)
+- **Thermal monitoring:** reads CPU temperature sensors; warns above 70°C (critical above 85°C)
+- **Log analysis:** counts errors (priority `err` or higher) in the current boot via `journalctl`
+- **Service status:** detects failed `systemd` services
+
+## Requirements
+- Debian, Ubuntu or a derivative distribution
+- `sudo` privileges (used internally for `apt` and `journalctl`)
+- `lm-sensors` for temperature readings (the script prints install instructions if missing)
+- Flatpak (optional)
+
+## Usage
+1. Clone this repository or download `basysm.sh`:
+   ```bash
+   git clone https://github.com/<your-username>/BaSysM.git
+   cd BaSysM
+   ```
+2. Grant execute permissions:
+   ```bash
+   chmod +x basysm.sh
+   ```
+3. Run it:
+   ```bash
+   ./basysm.sh
+   ```
+
+## Example output
+```text
+[OK] Disk at 42% - Healthy space :D
+[!] WARNING: 74.0°C - Improve airflow :/
+[OK] No errors this boot :D
+[OK] All services started successfully
+```
+
+## Tips
+- Run it after logging in for accurate sensor and session readings.
+- Inspect boot errors in detail with: `sudo journalctl -b -p err`
